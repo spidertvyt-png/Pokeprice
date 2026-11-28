@@ -14,7 +14,7 @@
 <section class="panel"><h2>3. Twoja kolekcja</h2><div class="grid"><div class="field"><label>Twoja cena zakupu (PLN)</label><input id="buy" type="number" min="0" step="0.01" placeholder="np. 25"></div><div class="field"><label>Liczba sztuk</label><input id="qty" type="number" min="1" step="1" value="1"></div></div><p class="hint">Wpisz cenę zakupu przed dodaniem karty. Lista zapisuje się lokalnie w pamięci przeglądarki tego urządzenia.</p><div id="collection"><p class="hint">Nie masz jeszcze zapisanych kart.</p></div><div class="btnrow"><button class="secondary" id="export">Eksportuj CSV</button><button class="danger" id="clear">Wyczyść kolekcję</button></div></section>
 <div class="foot">Dane cenowe: TCGdex · Cardmarket (EUR). Wycena orientacyjna, nie gwarantuje ceny sprzedaży ani dostępności konkretnej oferty.</div></div>
 <script>
-const API='https://api.tcgdex.net/v2';let current=null,currentPrice=null;let collection=JSON.parse(localStorage.getItem('pokeprice_collection')||'[]');const $=id=>document.getElementById(id);const money=(n,c='EUR')=>Number.isFinite(Number(n))?new Intl.NumberFormat('pl-PL',{style:'currency',currency:c}).format(Number(n)):'—';
+const API='https://api.tcgdex.net/v2';const cardDetailsCache=new Map();let current=null,currentPrice=null;let collection=JSON.parse(localStorage.getItem('pokeprice_collection')||'[]');const $=id=>document.getElementById(id);const money=(n,c='EUR')=>Number.isFinite(Number(n))?new Intl.NumberFormat('pl-PL',{style:'currency',currency:c}).format(Number(n)):'—';
 function priceData(){if(!current?.pricing?.cardmarket)return null;const p=current.pricing.cardmarket;const v=$('variant').value;let eur=null,label='';if(v==='holo'){eur=p['trend-holo']??p['avg-holo']??null;label='Holo'}else{eur=p[v]??null;label=({trend:'Trend',avg30:'Średnia 30 dni',avg7:'Średnia 7 dni',low:'Najniższa cena'})[v]||v}return {eur,label,p}}
 function renderPrice(){if(!current)return;const d=priceData(),fx=Number($('fx').value)||0;currentPrice=d?.eur??null;$('metrics').innerHTML=`<div class="metric"><small>${d?.label||'Cardmarket'}</small><b>${d?.eur!=null?money(d.eur):'Brak danych'}</b></div><div class="metric"><small>Orientacyjnie w PLN</small><b>${d?.eur!=null?money(d.eur*fx,'PLN'):'—'}</b></div><div class="metric"><small>Średnia 30 dni</small><b>${d?.p.avg30!=null?money(d.p.avg30):'—'}</b></div><div class="metric"><small>Trend Cardmarket</small><b>${d?.p.trend!=null?money(d.p.trend):'—'}</b></div>`;$('priceDate').textContent=d?.p.updated?'Ostatnia aktualizacja danych: '+new Date(d.p.updated).toLocaleString('pl-PL'):'Dla tej karty API nie zwróciło ceny Cardmarket.'}
 
@@ -74,18 +74,52 @@ async function search(){
     $('searchStatus').textContent=arr.length
       ?`Znaleziono ${arr.length} kart. Wyświetlam pełną listę wyników.`
       :'Nie znaleziono karty. Spróbuj innej pisowni lub usuń numer.';
+    const resultRows=[];
     for(const c of arr){
       const b=document.createElement('button');
       b.className='result';
-      b.innerHTML=`<img loading="lazy" src="${c.image?c.image+'/low.webp':''}" onerror="this.style.visibility='hidden'"><span><strong>${esc(c.name)}</strong><small>${esc(c.id)} · nr ${esc(c.localId)}</small></span>`;
+      const img=document.createElement('img');
+      img.loading='lazy';
+      img.src=c.image?c.image+'/low.webp':'';
+      img.onerror=()=>{img.style.visibility='hidden'};
+      const info=document.createElement('span');
+      const name=document.createElement('strong');
+      name.textContent=c.name;
+      const number=document.createElement('small');
+      number.textContent=`${c.id} · nr ${c.localId}`;
+      const set=document.createElement('small');
+      set.className='set-name';
+      set.textContent='Dodatek: pobieranie…';
+      info.append(name,number,set);
+      b.append(img,info);
       b.onclick=()=>loadCard(c.id);
       $('results').appendChild(b);
+      resultRows.push({card:c,setElement:set});
     }
     if(arr.length){
       const tip=document.createElement('p');
       tip.className='hint';
-      tip.textContent='Kliknij kartę, aby zobaczyć ceny i szczegóły. Lista nie ma limitu 35 kart.';
+      tip.textContent='Przy każdym wyniku wyświetlany jest dodatek (set), z którego pochodzi karta.';
       $('results').appendChild(tip);
+      // Lista kart TCGdex zawiera tylko skrócone dane. Pobieramy szczegóły
+      // z nazwą dodatku w ograniczonej liczbie równoległych zapytań.
+      let next=0;
+      const workers=Array.from({length:Math.min(8,resultRows.length)},async()=>{
+        while(next<resultRows.length){
+          const row=resultRows[next++];
+          try{
+            let detail=cardDetailsCache.get(row.card.id);
+            if(!detail){
+              const response=await fetch(API+'/'+lang+'/cards/'+encodeURIComponent(row.card.id),{cache:'no-store'});
+              if(!response.ok)throw Error('Nie udało się pobrać szczegółów');
+              detail=await response.json();
+              cardDetailsCache.set(row.card.id,detail);
+            }
+            row.setElement.textContent='Dodatek: '+(detail.set?.name||'brak informacji w bazie');
+          }catch(e){row.setElement.textContent='Dodatek: nie udało się pobrać';}
+        }
+      });
+      await Promise.all(workers);
     }
   }catch(e){
     console.error('Błąd wyszukiwania kart:',e);
