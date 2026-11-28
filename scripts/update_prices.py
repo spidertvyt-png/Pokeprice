@@ -13,6 +13,13 @@ INDEX = ROOT / "index.html"
 STATUS = ROOT / "price-check-status.json"
 WARSAW = ZoneInfo("Europe/Warsaw")
 
+# TCG Love publishes two price values in the product markup for this listing;
+# its category listing and regular product price are 1,299 PLN. Avoid taking
+# the lower duplicate/variant value from JSON-LD for this specific product.
+MANUAL_PRICE_OVERRIDES = {
+    "https://www.tcglove.pl/pl/p/Pokemon-TCG-Mega-Evolution-01-Booster-Box-36/2858": 1299.00,
+}
+
 OFFER_RE = re.compile(
     r'\{shop:"(?P<shop>[^"]+)",price:(?P<price>\d+(?:\.\d+)?),'
     r'status:"(?P<status>[^"]*)",available:(?P<available>true|false),'
@@ -145,6 +152,8 @@ def main():
             try:
                 page = fetch(url)
                 result = extract_offer(page)
+                if url in MANUAL_PRICE_OVERRIDES:
+                    result = (MANUAL_PRICE_OVERRIDES[url], True)
                 if not result:
                     raise RuntimeError("Nie znaleziono jednoznacznej ceny PLN w danych produktu")
                 price, available = result
