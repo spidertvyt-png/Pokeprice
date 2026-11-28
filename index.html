@@ -100,11 +100,13 @@ const polishProductPrices={
 };
 function renderMarketProductOptions(){
   const select=$('marketProduct');
-  const setName=current?.set?.name||'';
+  const setName=String(current?.set?.name||'').trim();
+  const normalizeSetName=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
   const previous=select.value;
   select.innerHTML='';
+  const normalizedSetName=normalizeSetName(setName);
   const matches=Object.entries(polishProductPrices).filter(([key,product])=>
-    setName && product.setName.toLocaleLowerCase()===setName.toLocaleLowerCase()
+    normalizedSetName && normalizeSetName(product.setName)===normalizedSetName
   );
   if(!matches.length){
     const option=document.createElement('option');
