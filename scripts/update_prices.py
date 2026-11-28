@@ -17,7 +17,11 @@ WARSAW = ZoneInfo("Europe/Warsaw")
 # its category listing and regular product price are 1,299 PLN. Avoid taking
 # the lower duplicate/variant value from JSON-LD for this specific product.
 MANUAL_PRICE_OVERRIDES = {
+    # TCG Love display: use the 1,299 PLN variant shown on the listing.
     "https://www.tcglove.pl/pl/p/Pokemon-TCG-Mega-Evolution-01-Booster-Box-36/2858": 1299.00,
+    # Świat Kart booster: the listing exposes 24.38 PLN and 29.99 PLN price options;
+    # PokePrice tracks the 29.99 PLN option shown for this listing.
+    "https://swiatkart.pl/pl/p/Pokemon-TCG-Mega-Evolution-Booster/1252": 29.99,
 }
 
 OFFER_RE = re.compile(
@@ -153,7 +157,7 @@ def main():
                 page = fetch(url)
                 result = extract_offer(page)
                 if url in MANUAL_PRICE_OVERRIDES:
-                    result = (MANUAL_PRICE_OVERRIDES[url], True)
+                    result = (MANUAL_PRICE_OVERRIDES[url], result[1] if result else None)
                 if not result:
                     raise RuntimeError("Nie znaleziono jednoznacznej ceny PLN w danych produktu")
                 price, available = result
