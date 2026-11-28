@@ -27,10 +27,26 @@ async function search(){
   $('searchStatus').textContent='Szukam w katalogu kart…';
   $('results').innerHTML='';
   try{
-    const url=API+'/'+$('lang').value+'/cards?name='+encodeURIComponent(q);
-    const r=await fetch(url);
-    if(!r.ok)throw Error('Błąd katalogu ('+r.status+')');
-    let arr=await r.json();
+    // TCGdex nie pobiera kolejnych stron automatycznie.
+    // Pobieramy je wszystkie, aż API zwróci stronę krótszą niż pageSize.
+    const lang=$('lang').value;
+    const pageSize=250;
+    let arr=[];
+    for(let page=1; ; page++){
+      const url=API+'/'+lang+'/cards?name='+encodeURIComponent(q)
+        +'&pagination:page='+page
+        +'&pagination:itemsPerPage='+pageSize;
+      const r=await fetch(url);
+      if(!r.ok)throw Error('Błąd katalogu ('+r.status+')');
+      const batch=await r.json();
+      if(!Array.isArray(batch))throw Error('Nieprawidłowa odpowiedź katalogu');
+      arr.push(...batch);
+      if(batch.length<pageSize)break;
+      // Zabezpieczenie przed niekończącą się pętlą w razie błędu API.
+      if(page>=100)break;
+    }
+    // Usuń ewentualne duplikaty, zachowując kolejność zwróconą przez API.
+    arr=[...new Map(arr.map(card=>[card.id,card])).values()];
 
     if(num){
       const n=num.replace(/\s/g,'').toLowerCase();
@@ -55,9 +71,8 @@ async function search(){
       }
     }
 
-    arr=arr.slice(0,35);
     $('searchStatus').textContent=arr.length
-      ?`Znaleziono ${arr.length} pasujących kart. Wybierz właściwy zestaw i numer.`
+      ?`Znaleziono ${arr.length} pasujących kart. Wyświetlam wszystkie wyniki. Wybierz właściwy zestaw i numer.`
       :'Nie znaleziono karty. Spróbuj innej pisowni lub usuń numer.';
     for(const c of arr){
       const b=document.createElement('button');
