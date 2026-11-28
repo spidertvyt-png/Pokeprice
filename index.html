@@ -264,7 +264,7 @@ async function loadCard(id){$('searchStatus').textContent='Pobieram szczegóły 
 $('toggleResults').onclick=()=>{const hidden=$('results').hidden;$('results').hidden=!hidden;$('toggleResults').textContent=hidden?'Ukryj wyniki wyszukiwania':'Pokaż wyniki wyszukiwania';};$('search').onclick=search;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});$('variant').onchange=renderPrice;$('fx').oninput=()=>{renderPrice();renderProductMarket()};$('marketProduct').onchange=renderProductMarket;$('marketOfferPrice').oninput=renderProductMarket;$('marketShipping').oninput=renderProductMarket;$('market').onclick=()=>{if(current)window.open(current.cardmarketUrl,'_blank')};
 </script><script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=20261128-v5", { updateViaCache: "none" }).then(reg => reg.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=20261128-v6", { updateViaCache: "none" }).then(reg => reg.update()).catch(() => {}));
 }
 </script>
 </body></html>
