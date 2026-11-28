@@ -27,7 +27,7 @@ function renderBoosterAvailability(){
   const setName=current?.set?.name||'';
   const dropName=$('boosterDropName');
   const dropNote=$('boosterDropNote');
-  if(dropName)dropName.textContent=setName ? 'Boostery dodatku: '+setName : 'Brak informacji o dodatku';
+  if(dropName)dropName.textContent=setName ? 'Booster '+setName : 'Brak informacji o dodatku';
   if(dropNote)dropNote.textContent=setName ? 'Szukaj boosterów tego dodatku. Nazwa wskazuje set karty, ale nie gwarantuje trafienia jej w każdej paczce; karty promocyjne mogą pochodzić z osobnych produktów.' : 'Baza kart nie podała dodatku, więc nie możemy wskazać boostera.';
   const releaseDate=current?.set?.releaseDate||'';
   const lang=$('lang').value;
