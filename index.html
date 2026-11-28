@@ -27,6 +27,8 @@ async function search(){
   $('search').disabled=true;
   $('searchStatus').textContent='Szukam wszystkich kart w katalogu…';
   $('results').innerHTML='';
+  $('results').hidden=false;
+  $('toggleResults').hidden=true;
   try{
     const lang=$('lang').value;
     // TCGdex domyślnie zwraca tylko pierwszą stronę. Pobieramy kolejne
