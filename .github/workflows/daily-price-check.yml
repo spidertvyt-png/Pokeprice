@@ -1,0 +1,39 @@
+name: Daily Polish Pokémon TCG price check
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+      timezone: "Europe/Warsaw"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-price-check
+  cancel-in-progress: false
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check Polish store prices
+        run: python scripts/update_prices.py
+      - name: Commit price changes and check timestamp
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html price-check-status.json
+          if git diff --cached --quiet; then
+            echo "No price or status changes."
+          else
+            git commit -m "Daily Polish Pokémon TCG price check"
+            git push
+          fi
