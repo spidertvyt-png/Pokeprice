@@ -21,7 +21,7 @@ def walk_products(node):
         types = node.get("@type", [])
         if isinstance(types, str):
             types = [types]
-        if "Product" in types and "offers" in node:
+        if any(str(t).rsplit("/", 1)[-1] == "Product" for t in types) and "offers" in node:
             yield node
         for value in node.values():
             yield from walk_products(value)
