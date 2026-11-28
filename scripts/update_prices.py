@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Refresh selected Polish Pokemon TCG sealed-product prices from public Product JSON-LD."""
+"""Daily refresh of every product offer registered in PokePrice."""
 import html
 import json
 import re
-import sys
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -11,23 +10,15 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "index.html"
-CONFIG = ROOT / "price_sources.json"
 STATUS = ROOT / "price-check-status.json"
 WARSAW = ZoneInfo("Europe/Warsaw")
 
-
-def walk_products(node):
-    if isinstance(node, dict):
-        types = node.get("@type", [])
-        if isinstance(types, str):
-            types = [types]
-        if any(str(t).rsplit("/", 1)[-1] == "Product" for t in types) and "offers" in node:
-            yield node
-        for value in node.values():
-            yield from walk_products(value)
-    elif isinstance(node, list):
-        for value in node:
-            yield from walk_products(value)
+OFFER_RE = re.compile(
+    r'\{shop:"(?P<shop>[^"]+)",price:(?P<price>\d+(?:\.\d+)?),'
+    r'status:"(?P<status>[^"]*)",available:(?P<available>true|false),'
+    r'url:"(?P<url>https?://[^"]+)"\}'
+)
+PRODUCT_RE = re.compile(r'"(?P<key>[^"]+)":\{setName:"(?P<set>[^"]+)",name:"(?P<name>[^"]+)",offers:\[')
 
 
 def parse_price(value):
@@ -39,9 +30,23 @@ def parse_price(value):
         return None
     try:
         price = float(match.group())
-    except ValueError:
+    except (ValueError, TypeError):
         return None
     return round(price, 2) if price > 0 else None
+
+
+def walk_products(node):
+    if isinstance(node, dict):
+        types = node.get("@type", [])
+        if isinstance(types, str):
+            types = [types]
+        if any(str(t).rsplit("/", 1)[-1] == "Product" for t in types):
+            yield node
+        for value in node.values():
+            yield from walk_products(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from walk_products(value)
 
 
 def extract_offer(page):
@@ -49,127 +54,133 @@ def extract_offer(page):
         r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
         page, flags=re.I | re.S
     )
-    candidates = []
     for raw in scripts:
         try:
             data = json.loads(html.unescape(raw.strip()))
         except (json.JSONDecodeError, TypeError):
             continue
-        candidates.extend(walk_products(data))
+        for product in walk_products(data):
+            offers = product.get("offers")
+            candidates = offers if isinstance(offers, list) else [offers]
+            for offer in candidates:
+                if not isinstance(offer, dict):
+                    continue
+                currency = offer.get("priceCurrency")
+                if currency and currency.upper() != "PLN":
+                    continue
+                price = parse_price(offer.get("price") or offer.get("lowPrice"))
+                if price is None:
+                    continue
+                availability_text = str(offer.get("availability", "")).lower()
+                if any(x in availability_text for x in ("instock", "limitedavailability", "preorder", "onlineonly")):
+                    available = True
+                elif any(x in availability_text for x in ("outofstock", "soldout", "discontinued")):
+                    available = False
+                else:
+                    available = None
+                return price, available
 
-    for product in candidates:
-        offers = product.get("offers")
-        if isinstance(offers, list):
-            offers = [o for o in offers if isinstance(o, dict)]
-            if not offers:
-                continue
-            priced = [(parse_price(o.get("price") or o.get("lowPrice")), o) for o in offers]
-            priced = [(p, o) for p, o in priced if p is not None and (not o.get("priceCurrency") or o.get("priceCurrency") == "PLN")]
-            if not priced:
-                continue
-            # For variant listings, use the lowest published PLN offer.
-            price, offer = min(priced, key=lambda item: item[0])
-        elif isinstance(offers, dict):
-            currency = offers.get("priceCurrency")
-            if currency and currency != "PLN":
-                continue
-            price = parse_price(offers.get("price") or offers.get("lowPrice"))
-            offer = offers
-        else:
-            continue
-        if price is None:
-            continue
-        availability = str(offer.get("availability", "")).lower()
-        if any(x in availability for x in ("instock", "limitedavailability", "preorder", "onlineonly")):
-            available = True
-        elif any(x in availability for x in ("outofstock", "soldout", "discontinued")):
-            available = False
-        else:
-            available = None
-        return price, available
+    # Fallbacks for stores that publish product price in standard HTML metadata.
+    patterns = [
+        r'<meta[^>]+(?:itemprop|property)=["\'](?:price|product:price:amount)["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:itemprop|property)=["\'](?:price|product:price:amount)["\']'
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, page, flags=re.I)
+        if match:
+            price = parse_price(match.group(1))
+            if price:
+                currency_match = re.search(
+                    r'<meta[^>]+(?:itemprop|property)=["\'](?:priceCurrency|product:price:currency)["\'][^>]+content=["\']([^"\']+)["\']',
+                    page, flags=re.I
+                )
+                if currency_match and currency_match.group(1).upper() != "PLN":
+                    continue
+                return price, None
     return None
-
-
-def update_offer_line(content, source, price, available):
-    key = source["key"]
-    lines = content.splitlines(keepends=True)
-    for index, line in enumerate(lines):
-        if not re.search(r'"' + re.escape(key) + r'"'"'"\s*:', line):
-            continue
-        url_token = 'url:"' + source["url"] + '"'
-        position = line.find(url_token)
-        if position < 0:
-            continue
-        start = line.rfind("{shop:", 0, position)
-        end = line.find("}", position)
-        if start < 0 or end < 0:
-            continue
-        offer = line[start:end + 1]
-        offer = re.sub(r'price:\s*\d+(?:\.\d+)?', f'price:{price:.2f}', offer, count=1)
-        if available is True:
-            status = "Dostępny — sprawdzono automatycznie"
-            offer = re.sub(r'status:"[^"]*"', f'status:"{status}"', offer, count=1)
-            offer = re.sub(r'available:(?:true|false)', 'available:true', offer, count=1)
-        elif available is False:
-            status = "Niedostępny — sprawdzono automatycznie"
-            offer = re.sub(r'status:"[^"]*"', f'status:"{status}"', offer, count=1)
-            offer = re.sub(r'available:(?:true|false)', 'available:false', offer, count=1)
-        lines[index] = line[:start] + offer + line[end + 1:]
-        return "".join(lines), True
-    return content, False
 
 
 def fetch(url):
     request = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "PokePricePriceMonitor/1.0 (+https://spidertvyt-png.github.io/Pokeprice/)",
+            "User-Agent": "Mozilla/5.0 (compatible; PokePricePriceMonitor/1.0; +https://spidertvyt-png.github.io/Pokeprice/)",
             "Accept": "text/html,application/xhtml+xml"
         }
     )
-    with urllib.request.urlopen(request, timeout=25) as response:
+    with urllib.request.urlopen(request, timeout=30) as response:
         if response.status != 200:
-            raise RuntimeError(f"HTTP {response.status}")
+            raise RuntimeError("HTTP " + str(response.status))
         return response.read().decode("utf-8", errors="replace")
+
+
+def update_offer(offer_text, price, available):
+    updated = re.sub(r'price:\d+(?:\.\d+)?', "price:" + format(price, ".2f"), offer_text, count=1)
+    if available is True:
+        updated = re.sub(r'status:"[^"]*"', 'status:"Dostępny — sprawdzono automatycznie"', updated, count=1)
+        updated = re.sub(r'available:(?:true|false)', 'available:true', updated, count=1)
+    elif available is False:
+        updated = re.sub(r'status:"[^"]*"', 'status:"Niedostępny — sprawdzono automatycznie"', updated, count=1)
+        updated = re.sub(r'available:(?:true|false)', 'available:false', updated, count=1)
+    return updated
 
 
 def main():
     content = INDEX.read_text(encoding="utf-8")
-    sources = json.loads(CONFIG.read_text(encoding="utf-8"))
     checked, changed, failed = [], [], []
-    for source in sources:
-        label = f'{source["shop"]} / {source["key"]}'
-        try:
-            page = fetch(source["url"])
-            result = extract_offer(page)
-            if not result:
-                raise RuntimeError("Brak jednoznacznej ceny PLN w danych Product JSON-LD; pomijam bez zgadywania")
-            price, available = result
-            new_content, updated = update_offer_line(content, source, price, available)
-            if not updated:
-                raise RuntimeError("Nie znaleziono przypisanej oferty w index.html")
-            if new_content != content:
-                content = new_content
-                changed.append({"key": source["key"], "shop": source["shop"], "pricePLN": price})
-            checked.append(label)
-            print(f"OK {label}: {price:.2f} PLN; availability={available}")
-        except Exception as exc:
-            failed.append({"source": label, "error": str(exc)})
-            print(f"SKIP {label}: {exc}")
+    lines = content.splitlines(keepends=True)
 
-    INDEX.write_text(content, encoding="utf-8")
+    for line_index, line in enumerate(lines):
+        product_match = PRODUCT_RE.search(line)
+        if not product_match:
+            continue
+        product_key = product_match.group("key")
+        product_name = product_match.group("name")
+        set_name = product_match.group("set")
+        matches = list(OFFER_RE.finditer(line))
+        for match in reversed(matches):
+            shop = match.group("shop")
+            url = match.group("url")
+            label = set_name + " / " + product_name + " / " + shop
+            try:
+                page = fetch(url)
+                result = extract_offer(page)
+                if not result:
+                    raise RuntimeError("Nie znaleziono jednoznacznej ceny PLN w danych produktu")
+                price, available = result
+                old_price = float(match.group("price"))
+                old_offer = match.group(0)
+                new_offer = update_offer(old_offer, price, available)
+                if new_offer != old_offer:
+                    line = line[:match.start()] + new_offer + line[match.end():]
+                    changed.append({
+                        "productKey": product_key,
+                        "set": set_name,
+                        "product": product_name,
+                        "shop": shop,
+                        "oldPricePLN": old_price,
+                        "newPricePLN": price
+                    })
+                checked.append(label)
+                print("OK " + label + ": " + format(price, ".2f") + " PLN")
+            except Exception as exc:
+                failed.append({"productKey": product_key, "shop": shop, "url": url, "error": str(exc)})
+                print("SKIP " + label + ": " + str(exc))
+        lines[line_index] = line
+
+    INDEX.write_text("".join(lines), encoding="utf-8")
     status = {
         "checkedAt": datetime.now(WARSAW).isoformat(timespec="seconds"),
+        "checkedCount": len(checked),
+        "changedCount": len(changed),
+        "failedCount": len(failed),
         "checkedSources": checked,
         "changedProducts": changed,
         "failedSources": failed,
-        "note": "Ceny są zmieniane wyłącznie po odczytaniu jednoznacznej ceny PLN z publicznych danych Product JSON-LD."
+        "note": "Sprawdzane są wszystkie oferty zdefiniowane w bazie. Gdy sklep nie udostępnia wiarygodnej ceny PLN, poprzednia cena pozostaje bez zmian."
     }
     STATUS.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Podsumowanie: sprawdzono {len(checked)}, zmieniono {len(changed)}, pominięto {len(failed)}.")
-    # Do not fail the whole run because one shop blocks requests or omits structured data.
-    if not checked:
-        print("UWAGA: żadne źródło nie zwróciło danych do aktualizacji.", file=sys.stderr)
+    print("Podsumowanie: sprawdzono " + str(len(checked)) + ", zmieniono " + str(len(changed)) + ", pominięto " + str(len(failed)) + ".")
 
 
 if __name__ == "__main__":
