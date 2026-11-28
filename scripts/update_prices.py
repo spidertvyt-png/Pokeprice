@@ -105,7 +105,7 @@ def update_offer_line(content, source, price, available):
         if start < 0 or end < 0:
             continue
         offer = line[start:end + 1]
-        offer = re.sub(r'price:\\s*\d+(?:\.\d+)?', f'price:{price:.2f}', offer, count=1)
+        offer = re.sub(r'price:\s*\d+(?:\.\d+)?', f'price:{price:.2f}', offer, count=1)
         if available is True:
             status = "Dostępny — sprawdzono automatycznie"
             offer = re.sub(r'status:"[^"]*"', f'status:"{status}"', offer, count=1)
