@@ -1,6 +1,9 @@
 name: Daily Polish Pokémon TCG price check
 
 on:
+  push:
+    paths:
+      - ".github/workflows/daily-price-check.yml"
   schedule:
     - cron: "0 12 * * *"
       timezone: "Europe/Warsaw"
