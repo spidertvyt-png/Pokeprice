@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>PokePrice – kalkulator kart</title>
+<!-- Wersja wyszukiwarki: 2026-11-28-lucario-all -->
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--panel2:#1c2940;--line:#2b3b55;--txt:#f4f7fb;--muted:#a8b6ca;--blue:#75a7ff;--green:#62d6a4;--red:#ff8585}*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101b2d,var(--bg) 240px);color:var(--txt);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 14px 36px}.wrap{max-width:760px;margin:auto}.top{padding:24px 4px 16px}.brand{font-size:12px;letter-spacing:2px;color:var(--blue);font-weight:800}.top h1{font-size:27px;margin:5px 0}.top p{margin:0;color:var(--muted);font-size:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0002}.panel h2{font-size:17px;margin:0 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted);font-weight:650}input,select{width:100%;min-width:0;background:#0d1727;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:13px 12px;font-size:16px;outline:none}input:focus,select:focus{border-color:var(--blue)}button{border:0;border-radius:12px;padding:13px 15px;font-size:15px;font-weight:750;background:var(--blue);color:#091322;cursor:pointer}.btnrow{display:flex;gap:9px}.btnrow button{flex:1}.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}.hint,.status{font-size:12px;color:var(--muted);line-height:1.5}.status{margin-top:9px;min-height:18px}.results{display:grid;gap:10px}.result{display:flex;gap:12px;align-items:center;background:#0d1727;border:1px solid var(--line);padding:10px;border-radius:13px;text-align:left;color:var(--txt);width:100%}.result img{width:60px;height:82px;object-fit:contain;border-radius:7px;background:#fff}.result strong{display:block}.result small{color:var(--muted)}.selected{display:grid;grid-template-columns:100px 1fr;gap:14px;align-items:start}.selected img{width:100%;border-radius:10px;background:#fff}.price{font-size:25px;font-weight:850;margin:5px 0}.muted{color:var(--muted)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.metric{background:#0d1727;border:1px solid var(--line);border-radius:12px;padding:11px}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{font-size:17px}.saved{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.saved:first-child{border-top:0}.saved small{display:block;color:var(--muted)}.pill{font-size:11px;background:#20334d;color:#bcd4ff;padding:4px 8px;border-radius:20px}.danger{color:var(--red);background:transparent;border:1px solid var(--line);padding:7px 10px}.green{color:var(--green)}a{color:var(--blue)}.foot{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @media(max-width:390px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.selected{grid-template-columns:82px 1fr}.top h1{font-size:24px}}
@@ -24,29 +25,28 @@ async function search(){
   const num=$('num').value.trim();
   if(!q){$('searchStatus').textContent='Wpisz nazwę karty.';return;}
   $('search').disabled=true;
-  $('searchStatus').textContent='Szukam w katalogu kart…';
+  $('searchStatus').textContent='Szukam wszystkich kart w katalogu…';
   $('results').innerHTML='';
   try{
-    // TCGdex nie pobiera kolejnych stron automatycznie.
-    // Pobieramy je wszystkie, aż API zwróci stronę krótszą niż pageSize.
     const lang=$('lang').value;
-    const pageSize=250;
+    // TCGdex domyślnie zwraca tylko pierwszą stronę. Pobieramy kolejne
+    // strony aż do końca wyników; nie ograniczamy listy do 35 pozycji.
+    const pageSize=500;
     let arr=[];
     for(let page=1; ; page++){
-      const url=API+'/'+lang+'/cards?name='+encodeURIComponent(q)
-        +'&pagination:page='+page
-        +'&pagination:itemsPerPage='+pageSize;
-      const r=await fetch(url);
+      const params=new URLSearchParams({name:q,'pagination:page':String(page),'pagination:itemsPerPage':String(pageSize)});
+      const r=await fetch(API+'/'+lang+'/cards?'+params.toString(),{cache:'no-store'});
       if(!r.ok)throw Error('Błąd katalogu ('+r.status+')');
       const batch=await r.json();
       if(!Array.isArray(batch))throw Error('Nieprawidłowa odpowiedź katalogu');
       arr.push(...batch);
       if(batch.length<pageSize)break;
-      // Zabezpieczenie przed niekończącą się pętlą w razie błędu API.
-      if(page>=100)break;
+      if(page>=100)throw Error('Przekroczono bezpieczny limit stron katalogu');
     }
-    // Usuń ewentualne duplikaty, zachowując kolejność zwróconą przez API.
-    arr=[...new Map(arr.map(card=>[card.id,card])).values()];
+    // Deduplikacja i dodatkowy filtr lokalny. Dzięki temu wpisanie
+    // „Lucario” pokazuje wyłącznie nazwy zawierające Lucario, bez Riolu.
+    arr=[...new Map(arr.filter(c=>String(c.name||'').toLocaleLowerCase().includes(q.toLocaleLowerCase()))
+      .map(card=>[card.id,card])).values()];
 
     if(num){
       const n=num.replace(/\s/g,'').toLowerCase();
@@ -57,7 +57,7 @@ async function search(){
         arr=arr.filter(c=>String(c.localId).toLowerCase()===wantedNumber);
         const details=await Promise.all(arr.map(async c=>{
           try{
-            const response=await fetch(API+'/'+$('lang').value+'/cards/'+encodeURIComponent(c.id));
+            const response=await fetch(API+'/'+lang+'/cards/'+encodeURIComponent(c.id),{cache:'no-store'});
             if(!response.ok)return null;
             return await response.json();
           }catch(e){return null;}
@@ -72,7 +72,7 @@ async function search(){
     }
 
     $('searchStatus').textContent=arr.length
-      ?`Znaleziono ${arr.length} pasujących kart. Wyświetlam wszystkie wyniki. Wybierz właściwy zestaw i numer.`
+      ?`Znaleziono ${arr.length} kart. Wyświetlam pełną listę wyników.`
       :'Nie znaleziono karty. Spróbuj innej pisowni lub usuń numer.';
     for(const c of arr){
       const b=document.createElement('button');
@@ -84,11 +84,12 @@ async function search(){
     if(arr.length){
       const tip=document.createElement('p');
       tip.className='hint';
-      tip.textContent='Kliknij kartę, aby zobaczyć ceny i szczegóły.';
+      tip.textContent='Kliknij kartę, aby zobaczyć ceny i szczegóły. Lista nie ma limitu 35 kart.';
       $('results').appendChild(tip);
     }
   }catch(e){
-    $('searchStatus').textContent='Nie udało się pobrać kart. Sprawdź internet i spróbuj ponownie.';
+    console.error('Błąd wyszukiwania kart:',e);
+    $('searchStatus').textContent='Nie udało się pobrać pełnej listy kart. Sprawdź internet i spróbuj ponownie.';
   }finally{$('search').disabled=false;}
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -98,7 +99,7 @@ function renderCollection(){if(!collection.length){$('collection').innerHTML='<p
 window.removeCard=i=>{collection.splice(i,1);localStorage.setItem('pokeprice_collection',JSON.stringify(collection));renderCollection()};$('clear').onclick=()=>{if(confirm('Usunąć całą zapisaną kolekcję?')){collection=[];localStorage.removeItem('pokeprice_collection');renderCollection()}};$('export').onclick=()=>{const rows=[['Name','Set','Number','Cardmarket EUR','EURPLN','Buy PLN','Quantity'],...collection.map(c=>[c.name,c.set,c.num,c.eur,c.fx,c.buy,c.qty])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='moja-kolekcja-pokemon.csv';a.click();URL.revokeObjectURL(a.href)};renderCollection();
 </script><script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=20261128-lucario-all").catch(() => {}));
 }
 </script>
 </body></html>
