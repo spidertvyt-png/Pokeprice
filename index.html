@@ -131,7 +131,7 @@ async function loadCard(id){$('searchStatus').textContent='Pobieram szczegóły 
 $('search').onclick=search;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});$('variant').onchange=renderPrice;$('fx').oninput=renderPrice;$('market').onclick=()=>{if(current)window.open(current.cardmarketUrl,'_blank')};
 </script><script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=20261128-lucario-all").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=20261128-v2", { updateViaCache: "none" }).then(reg => reg.update()).catch(() => {}));
 }
 </script>
 </body></html>
