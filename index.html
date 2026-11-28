@@ -15,7 +15,7 @@
   <h3>Boostery z tego dodatku</h3>
   <div id="setSummary" class="hint">Po wybraniu karty pokażemy jej dodatek i wyszukamy oferty boosterów.</div>
   <div id="boosterLinks" class="booster-links"></div>
-  <p class="hint">Linki prowadzą do wyszukiwania ofert w porównywarce lub sklepach. Dostępność i cena wymagają potwierdzenia na stronie sprzedawcy — nie odczytujemy stanów magazynowych bezpośrednio.</p>
+  <p class="hint">Kliknięcie sklepu otwiera jego stronę internetową. Dostępność boosterów i cena wymagają sprawdzenia na stronie sprzedawcy — nie odczytujemy stanów magazynowych bezpośrednio.</p>
 </section>
 <div class="btnrow"><button id="market" class="secondary">Szukaj na Cardmarket</button></div></section>
 
@@ -34,41 +34,41 @@ function renderBoosterAvailability(){
     summary.textContent='Baza kart nie zwróciła nazwy dodatku dla tej karty.';
     return;
   }
-  summary.textContent='Dodatek: '+setName+(releaseDate?' · premiera: '+releaseDate:'')+'. Wybierz sklep lub porównywarkę, aby sprawdzić aktualne oferty.';
+  summary.textContent='Dodatek: '+setName+(releaseDate?' · premiera: '+releaseDate:'')+'. Wybierz sklep, aby otworzyć jego stronę i sprawdzić ofertę.';
   const shops=[
-    {name:'CardMasters',detail:'Porównywarka ofert wielu sklepów',query:'site:cardmasters.pl/produkty "'+setName+'" Pokémon booster'},
-    {name:'GILDIS',detail:'Sklep Pokémon TCG',query:'site:gildis.pl "'+setName+'" Pokémon booster'},
-    {name:'Strefa MTG',detail:'Sklep z produktami TCG',query:'"'+setName+'" Pokémon booster Strefa MTG'},
-    {name:'PikaShop',detail:'Sklep Pokémon TCG',query:'"'+setName+'" Pokémon booster PikaShop'},
-    {name:'PKMNShop',detail:'Sklep Pokémon TCG',query:'"'+setName+'" Pokémon booster PKMNShop'},
-    {name:'PokeCollect',detail:'Sklep Pokémon TCG',query:'"'+setName+'" Pokémon booster PokeCollect'},
-    {name:'Boostermania',detail:'Sklep i wydarzenia Pokémon TCG',query:'"'+setName+'" Pokémon booster Boostermania'},
-    {name:'Świat Kart',detail:'Sklep z kartami kolekcjonerskimi',query:'"'+setName+'" Pokémon booster "Świat Kart"'},
-    {name:'TwojeKarty',detail:'Sklep z kartami TCG',query:'"'+setName+'" Pokémon booster TwojeKarty'},
-    {name:'TCG u Misia',detail:'Sklep z kartami TCG',query:'"'+setName+'" Pokémon booster "TCG u Misia"'},
-    {name:'Empik',detail:'Sieć sklepów i sprzedaż online',query:'site:empik.com "'+setName+'" Pokémon booster'},
-    {name:'Media Expert',detail:'Sprzedaż online i sklepy stacjonarne',query:'site:mediaexpert.pl "'+setName+'" Pokémon booster'},
-    {name:'MediaMarkt',detail:'Sprzedaż online i sklepy stacjonarne',query:'site:mediamarkt.pl "'+setName+'" Pokémon booster'},
-    {name:'SMYK',detail:'Sklep internetowy i stacjonarny',query:'site:smyk.com "'+setName+'" Pokémon booster'},
-    {name:'Lofi Cards',detail:'Sklep z kartami TCG',query:'"'+setName+'" Pokémon booster "Lofi Cards"'},
-    {name:'Lootquest',detail:'Sklep z grami i kartami',query:'"'+setName+'" Pokémon booster Lootquest'},
-    {name:'Mag Planszowy',detail:'Sklep z grami i kartami',query:'"'+setName+'" Pokémon booster "Mag Planszowy"'},
-    {name:'MrPuggy',detail:'Sklep z kartami Pokémon TCG',query:'"'+setName+'" Pokémon booster MrPuggy'},
-    {name:'Pegaz',detail:'Sklep z grami i kartami',query:'"'+setName+'" Pokémon booster Pegaz sklep'},
-    {name:'Poketrader',detail:'Sklep Pokémon TCG',query:'"'+setName+'" Pokémon booster Poketrader'},
-    {name:'Vanaheim',detail:'Sklep z grami i kartami',query:'"'+setName+'" Pokémon booster Vanaheim'},
-    {name:'XJoy',detail:'Sklep z grami i kartami',query:'"'+setName+'" Pokémon booster XJoy'},
-    {name:'Zgrani',detail:'Sklep z grami i kartami',query:'"'+setName+'" Pokémon booster Zgrani'},
-    {name:'RazorCards',detail:'Sklep z kartami Pokémon TCG',query:'"'+setName+'" Pokémon booster RazorCards'},
-    {name:'Diables TCG',detail:'Sklep z kartami Pokémon TCG',query:'"'+setName+'" Pokémon booster "Diables TCG"'}
+    {name:'CardMasters',detail:'Porównywarka ofert wielu sklepów',url:'https://cardmasters.pl/'},
+    {name:'GILDIS',detail:'Sklep Pokémon TCG',url:'https://gildis.pl/Pokemon-TCG/'},
+    {name:'Strefa MTG',detail:'Sklep z produktami TCG',url:'https://strefamtg.pl/'},
+    {name:'PikaShop',detail:'Sklep Pokémon TCG',url:'https://pikashop.pl/'},
+    {name:'PKMNShop',detail:'Sklep Pokémon TCG',url:'https://pkmnshop.pl/'},
+    {name:'PokeCollect',detail:'Sklep Pokémon TCG',url:'https://pokecollect.pl/'},
+    {name:'Boostermania',detail:'Sklep i wydarzenia Pokémon TCG',url:'https://boostermania.pl/'},
+    {name:'Świat Kart',detail:'Sklep z kartami kolekcjonerskimi',url:'https://swiatkart.com.pl/'},
+    {name:'TwojeKarty',detail:'Sklep z kartami TCG',url:'https://twojekarty.pl/'},
+    {name:'TCG u Misia',detail:'Sklep z kartami TCG',url:'https://tcgumisia.pl/'},
+    {name:'Empik',detail:'Sieć sklepów i sprzedaż online',url:'https://www.empik.com/'},
+    {name:'Media Expert',detail:'Sprzedaż online i sklepy stacjonarne',url:'https://www.mediaexpert.pl/'},
+    {name:'MediaMarkt',detail:'Sprzedaż online i sklepy stacjonarne',url:'https://mediamarkt.pl/'},
+    {name:'SMYK',detail:'Sklep internetowy i stacjonarny',url:'https://www.smyk.com/'},
+    {name:'Lofi Cards',detail:'Sklep z kartami TCG',url:'https://loficards.pl/'},
+    {name:'Lootquest',detail:'Sklep z grami i kartami',url:'https://lootquest.pl/'},
+    {name:'Mag Planszowy',detail:'Sklep z grami i kartami',url:'https://magplanszowy.pl/'},
+    {name:'MrPuggy',detail:'Sklep z kartami Pokémon TCG',url:'https://mrpuggy.pl/'},
+    {name:'Pegaz',detail:'Sklep z grami i kartami',url:'https://pegaz-gry.pl/'},
+    {name:'Poketrader',detail:'Sklep Pokémon TCG',url:'https://poketrader.eu/'},
+    {name:'Vanaheim',detail:'Sklep z grami i kartami',url:'https://vanaheim.pl/'},
+    {name:'XJoy',detail:'Sklep z grami i kartami',url:'https://www.xjoy.pl/'},
+    {name:'Zgrani',detail:'Sklep z grami i kartami',url:'https://zgrani.pl/'},
+    {name:'RazorCards',detail:'Sklep z kartami Pokémon TCG',url:'https://razorcards.pl/'},
+    {name:'Diables TCG',detail:'Sklep z kartami Pokémon TCG',url:'https://diablestcg.pl/'}
   ];
   for(const shop of shops){
     const a=document.createElement('a');
     a.className='booster-link';
-    a.href='https://www.google.com/search?q='+encodeURIComponent(shop.query);
+    a.href=shop.url;
     a.target='_blank';
     a.rel='noopener noreferrer';
-    a.innerHTML=esc(shop.name)+'<small>'+esc(shop.detail)+' · Sprawdź oferty ↗</small>';
+    a.innerHTML=esc(shop.name)+'<small>'+esc(shop.detail)+' · Otwórz sklep ↗</small>';
     list.appendChild(a);
   }
   const all=document.createElement('a');
