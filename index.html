@@ -15,7 +15,7 @@
   <h3>Boostery z tego dodatku</h3>
   <div id="setSummary" class="hint">Po wybraniu karty pokażemy jej dodatek i wyszukamy oferty boosterów.</div>
   <div id="boosterLinks" class="booster-links"></div>
-  <p class="hint">Kliknięcie sklepu otwiera jego stronę internetową. Dostępność boosterów i cena wymagają sprawdzenia na stronie sprzedawcy — nie odczytujemy stanów magazynowych bezpośrednio.</p>
+  <p class="hint">Lista zawiera tylko sklepy, w których potwierdzono ofertę zapieczętowanych produktów Pokémon TCG. CardMasters jest porównywarką, nie sklepem. Linki prowadzą do działów Pokémon lub wyszukiwania produktów; dostępność i cena wymagają sprawdzenia na stronie. Sklepy bez potwierdzonej oferty zostały pominięte. Nie odczytujemy stanów magazynowych bezpośrednio.</p>
 </section>
 <div class="btnrow"><button id="market" class="secondary">Szukaj na Cardmarket</button></div></section>
 
@@ -34,35 +34,18 @@ function renderBoosterAvailability(){
     summary.textContent='Baza kart nie zwróciła nazwy dodatku dla tej karty.';
     return;
   }
-  summary.textContent='Dodatek: '+setName+(releaseDate?' · premiera: '+releaseDate:'')+'. Wybierz sklep, aby otworzyć jego stronę i sprawdzić ofertę.';
+  summary.textContent='Dodatek: '+setName+(releaseDate?' · premiera: '+releaseDate:'')+'. Zweryfikowane sklepy z zapieczętowanymi produktami: boostery, blistry, ETB, tiny lub kolekcje. Wybierz sklep, aby otworzyć odpowiedni dział.';
+  // Wyłącznie sklepy z potwierdzoną ofertą zapieczętowanych produktów Pokémon TCG.
   const shops=[
-    {name:'CardMasters',detail:'Porównywarka ofert wielu sklepów',url:'https://cardmasters.pl/'},
-    {name:'GILDIS',detail:'Sklep Pokémon TCG',url:'https://gildis.pl/Pokemon-TCG/'},
-    {name:'Strefa MTG',detail:'Sklep z produktami TCG',url:'https://strefamtg.pl/'},
-    {name:'PikaShop',detail:'Sklep Pokémon TCG',url:'https://pikashop.pl/'},
-    {name:'PKMNShop',detail:'Sklep Pokémon TCG',url:'https://pkmnshop.pl/'},
-    {name:'PokeCollect',detail:'Sklep Pokémon TCG',url:'https://pokecollect.pl/'},
-    {name:'Boostermania',detail:'Sklep i wydarzenia Pokémon TCG',url:'https://boostermania.pl/'},
-    {name:'Świat Kart',detail:'Sklep z kartami kolekcjonerskimi',url:'https://swiatkart.com.pl/'},
-    {name:'TwojeKarty',detail:'Sklep z kartami TCG',url:'https://twojekarty.pl/'},
-    {name:'TCG u Misia',detail:'Sklep z kartami TCG',url:'https://tcgumisia.pl/'},
-    {name:'Empik',detail:'Sieć sklepów i sprzedaż online',url:'https://www.empik.com/'},
-    {name:'Media Expert',detail:'Sprzedaż online i sklepy stacjonarne',url:'https://www.mediaexpert.pl/'},
-    {name:'MediaMarkt',detail:'Sprzedaż online i sklepy stacjonarne',url:'https://mediamarkt.pl/'},
-    {name:'SMYK',detail:'Sklep internetowy i stacjonarny',url:'https://www.smyk.com/'},
-    {name:'Lofi Cards',detail:'Sklep z kartami TCG',url:'https://loficards.pl/'},
-    {name:'Lootquest',detail:'Sklep z grami i kartami',url:'https://lootquest.pl/'},
-    {name:'Mag Planszowy',detail:'Sklep z grami i kartami',url:'https://magplanszowy.pl/'},
-    {name:'MrPuggy',detail:'Sklep z kartami Pokémon TCG',url:'https://mrpuggy.pl/'},
-    {name:'Pegaz',detail:'Sklep z grami i kartami',url:'https://pegaz-gry.pl/'},
-    {name:'Poketrader',detail:'Sklep Pokémon TCG',url:'https://poketrader.eu/'},
-    {name:'Vanaheim',detail:'Sklep z grami i kartami',url:'https://vanaheim.pl/'},
-    {name:'XJoy',detail:'Sklep z grami i kartami',url:'https://www.xjoy.pl/'},
-    {name:'Zgrani',detail:'Sklep z grami i kartami',url:'https://zgrani.pl/'},
-    {name:'RazorCards',detail:'Sklep z kartami Pokémon TCG',url:'https://razorcards.pl/'},
-    {name:'Diables TCG',detail:'Sklep z kartami Pokémon TCG',url:'https://diablestcg.pl/'}
-  ];
-  for(const shop of shops){
+    {name:'GILDIS',detail:'Boostery, booster boxy, ETB i blistry',url:'https://gildis.pl/Pokemon-TCG'},
+    {name:'PikaShop',detail:'Blistry, ETB, tiny i kolekcje',url:'https://pikashop.pl/kategoria-produktu/oryginalne-angielskie-karty-pokemon/'},
+    {name:'PokeCollect',detail:'Boostery, displaye, ETB i blistry',url:'https://pokecollect.pl/pl/producer/Pokemon/16/1/full/11'},
+    {name:'Mr. Puggy',detail:'Boostery, sleeved boostery, blistry i ETB',url:'https://mrpuggy.pl/pl/c/Pokemon-TCG-produkty/364'},
+    {name:'LootQuest',detail:'Boostery, blistry, ETB i kolekcje',url:'https://lootquest.pl/kategoria-produktu/karciane/pokemon-tcg/'},
+    {name:'Zgrani',detail:'Boostery, booster bundle, ETB i puszki',url:'https://zgrani.pl/pl/categories/gry-karciane1-pokemony-1214554111'},
+    {name:'Boostermania',detail:'Zapieczętowane produkty Pokémon TCG, m.in. tin',url:'https://boostermania.pl/kolekcja-pokemon'},
+    {name:'Empik',detail:'Boostery i booster bundle',url:'https://www.empik.com/szukaj/produkt?q=pokemon+tcg+booster'}
+  ];  for(const shop of shops){
     const a=document.createElement('a');
     a.className='booster-link';
     a.href=shop.url;
@@ -76,7 +59,7 @@ function renderBoosterAvailability(){
   all.href='https://cardmasters.pl/produkty?typ=BOOSTER&wszystkie=1';
   all.target='_blank';
   all.rel='noopener noreferrer';
-  all.innerHTML='Wszystkie boostery na CardMasters<small>Przeglądaj katalog boosterów ↗</small>';
+  all.innerHTML='CardMasters · porównywarka<small>Katalog boosterów i oferty wielu sklepów ↗</small>';
   list.prepend(all);
 }
 function renderPrice(){if(!current)return;const d=priceData(),fx=Number($('fx').value)||0;currentPrice=d?.eur??null;$('metrics').innerHTML=`<div class="metric"><small>${d?.label||'Cardmarket'}</small><b>${d?.eur!=null?money(d.eur):'Brak danych'}</b></div><div class="metric"><small>Orientacyjnie w PLN</small><b>${d?.eur!=null?money(d.eur*fx,'PLN'):'—'}</b></div><div class="metric"><small>Średnia 30 dni</small><b>${d?.p.avg30!=null?money(d.p.avg30):'—'}</b></div><div class="metric"><small>Trend Cardmarket</small><b>${d?.p.trend!=null?money(d.p.trend):'—'}</b></div>`;$('priceDate').textContent=d?.p.updated?'Ostatnia aktualizacja danych: '+new Date(d.p.updated).toLocaleString('pl-PL'):'Dla tej karty API nie zwróciło ceny Cardmarket.'}
