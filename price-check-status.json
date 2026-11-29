@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-28T18:52:43+01:00",
+  "checkedAt": "2026-11-29T20:02:52+01:00",
   "checkedCount": 27,
-  "changedCount": 26,
+  "changedCount": 2,
   "failedCount": 7,
   "checkedSources": [
     "Mega Evolution / Mega Evolution — pojedynczy booster (EN) / Świat Kart",
@@ -34,70 +34,6 @@
   ],
   "changedProducts": [
     {
-      "productKey": "mega-display",
-      "set": "Mega Evolution",
-      "product": "Mega Evolution — Booster Box Display 36 (EN)",
-      "shop": "TCG Love",
-      "oldPricePLN": 1299.0,
-      "newPricePLN": 1299.0
-    },
-    {
-      "productKey": "delta-booster",
-      "set": "Delta Reign",
-      "product": "Delta Reign — pojedynczy booster (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 23.5,
-      "newPricePLN": 23.5
-    },
-    {
-      "productKey": "delta-etb",
-      "set": "Delta Reign",
-      "product": "Delta Reign — Elite Trainer Box (EN)",
-      "shop": "PokaPoke",
-      "oldPricePLN": 475.0,
-      "newPricePLN": 475.0
-    },
-    {
-      "productKey": "delta-etb",
-      "set": "Delta Reign",
-      "product": "Delta Reign — Elite Trainer Box (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 400.0,
-      "newPricePLN": 400.0
-    },
-    {
-      "productKey": "delta-display",
-      "set": "Delta Reign",
-      "product": "Delta Reign — Booster Box Display 36 (EN)",
-      "shop": "PokaPoke",
-      "oldPricePLN": 855.0,
-      "newPricePLN": 855.0
-    },
-    {
-      "productKey": "delta-blister",
-      "set": "Delta Reign",
-      "product": "Delta Reign — 3-Pack Blister (EN)",
-      "shop": "PokaPoke",
-      "oldPricePLN": 133.0,
-      "newPricePLN": 133.0
-    },
-    {
-      "productKey": "delta-blister",
-      "set": "Delta Reign",
-      "product": "Delta Reign — 3-Pack Blister (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 85.0,
-      "newPricePLN": 85.0
-    },
-    {
-      "productKey": "pitch-booster",
-      "set": "Pitch Black",
-      "product": "Pitch Black — pojedynczy booster (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 23.5,
-      "newPricePLN": 23.5
-    },
-    {
       "productKey": "pitch-etb",
       "set": "Pitch Black",
       "product": "Pitch Black — Elite Trainer Box (EN)",
@@ -106,140 +42,12 @@
       "newPricePLN": 400.0
     },
     {
-      "productKey": "chaos-booster",
-      "set": "Chaos Rising",
-      "product": "Chaos Rising — pojedynczy booster (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 25.0,
-      "newPricePLN": 25.0
-    },
-    {
-      "productKey": "chaos-display",
-      "set": "Chaos Rising",
-      "product": "Chaos Rising — Booster Box / Display 36 (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 849.0,
-      "newPricePLN": 849.0
-    },
-    {
-      "productKey": "chaos-etb",
-      "set": "Chaos Rising",
-      "product": "Chaos Rising — Elite Trainer Box (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 375.0,
-      "newPricePLN": 375.0
-    },
-    {
-      "productKey": "perfect-blister",
-      "set": "Perfect Order",
-      "product": "Perfect Order — 3-Pack Blister (Chikorita) (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 70.0,
-      "newPricePLN": 70.0
-    },
-    {
-      "productKey": "perfect-etb",
-      "set": "Perfect Order",
-      "product": "Perfect Order — Elite Trainer Box (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 350.0,
-      "newPricePLN": 350.0
-    },
-    {
-      "productKey": "ascended-meganium",
-      "set": "Ascended Heroes",
-      "product": "Ascended Heroes — Mega Meganium ex Box (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 250.0,
-      "newPricePLN": 250.0
-    },
-    {
-      "productKey": "ascended-emboar",
-      "set": "Ascended Heroes",
-      "product": "Ascended Heroes — Mega Emboar ex Box (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 250.0,
-      "newPricePLN": 250.0
-    },
-    {
-      "productKey": "prismatic-spc",
-      "set": "Prismatic Evolutions",
-      "product": "Prismatic Evolutions — Super Premium Collection (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 1400.0,
-      "newPricePLN": 1400.0
-    },
-    {
-      "productKey": "prismatic-binder",
-      "set": "Prismatic Evolutions",
-      "product": "Prismatic Evolutions — Binder Collection (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 500.0,
-      "newPricePLN": 500.0
-    },
-    {
-      "productKey": "destined-etb",
-      "set": "Destined Rivals",
-      "product": "Destined Rivals — Elite Trainer Box (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 550.0,
-      "newPricePLN": 550.0
-    },
-    {
-      "productKey": "30th-etb",
-      "set": "30th Celebration",
-      "product": "30th Celebration — Elite Trainer Box (EN)",
-      "shop": "PokeBilion",
-      "oldPricePLN": 648.99,
-      "newPricePLN": 648.99
-    },
-    {
-      "productKey": "30th-etb",
-      "set": "30th Celebration",
-      "product": "30th Celebration — Elite Trainer Box (EN)",
-      "shop": "PokaPoke",
-      "oldPricePLN": 639.0,
-      "newPricePLN": 639.0
-    },
-    {
-      "productKey": "30th-etb",
-      "set": "30th Celebration",
-      "product": "30th Celebration — Elite Trainer Box (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 700.0,
-      "newPricePLN": 700.0
-    },
-    {
       "productKey": "30th-booster",
       "set": "30th Celebration",
       "product": "30th Celebration — pojedynczy booster (EN)",
       "shop": "GILDIS",
       "oldPricePLN": 60.0,
       "newPricePLN": 60.0
-    },
-    {
-      "productKey": "30th-poster",
-      "set": "30th Celebration",
-      "product": "30th Celebration — Poster Collection (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 175.0,
-      "newPricePLN": 175.0
-    },
-    {
-      "productKey": "30th-binder",
-      "set": "30th Celebration",
-      "product": "30th Celebration — Binder Collection (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 350.0,
-      "newPricePLN": 350.0
-    },
-    {
-      "productKey": "30th-greninja",
-      "set": "30th Celebration",
-      "product": "30th Celebration — Ex Box Greninja ex (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 220.0,
-      "newPricePLN": 220.0
     }
   ],
   "failedSources": [
