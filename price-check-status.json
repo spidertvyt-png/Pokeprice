@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-03T14:11:02+01:00",
+  "checkedAt": "2026-12-04T20:40:49+01:00",
   "checkedCount": 27,
-  "changedCount": 2,
+  "changedCount": 1,
   "failedCount": 7,
   "checkedSources": [
     "Mega Evolution / Mega Evolution — pojedynczy booster (EN) / Świat Kart",
@@ -34,20 +34,12 @@
   ],
   "changedProducts": [
     {
-      "productKey": "prismatic-spc",
-      "set": "Prismatic Evolutions",
-      "product": "Prismatic Evolutions — Super Premium Collection (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 1400.0,
-      "newPricePLN": 1000.0
-    },
-    {
-      "productKey": "30th-greninja",
+      "productKey": "30th-etb",
       "set": "30th Celebration",
-      "product": "30th Celebration — Ex Box Greninja ex (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 220.0,
-      "newPricePLN": 220.0
+      "product": "30th Celebration — Elite Trainer Box (EN)",
+      "shop": "PokaPoke",
+      "oldPricePLN": 639.0,
+      "newPricePLN": 599.0
     }
   ],
   "failedSources": [
