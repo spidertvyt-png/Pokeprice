@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-04T20:40:49+01:00",
+  "checkedAt": "2026-12-05T20:09:37+01:00",
   "checkedCount": 27,
-  "changedCount": 1,
+  "changedCount": 0,
   "failedCount": 7,
   "checkedSources": [
     "Mega Evolution / Mega Evolution — pojedynczy booster (EN) / Świat Kart",
@@ -32,16 +32,7 @@
     "30th Celebration / 30th Celebration — Binder Collection (EN) / GILDIS",
     "30th Celebration / 30th Celebration — Ex Box Greninja ex (EN) / GILDIS"
   ],
-  "changedProducts": [
-    {
-      "productKey": "30th-etb",
-      "set": "30th Celebration",
-      "product": "30th Celebration — Elite Trainer Box (EN)",
-      "shop": "PokaPoke",
-      "oldPricePLN": 639.0,
-      "newPricePLN": 599.0
-    }
-  ],
+  "changedProducts": [],
   "failedSources": [
     {
       "productKey": "delta-booster",
