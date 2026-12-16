@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-16T05:58:30+01:00",
+  "checkedAt": "2026-12-16T21:12:33+01:00",
   "checkedCount": 27,
-  "changedCount": 1,
+  "changedCount": 2,
   "failedCount": 7,
   "checkedSources": [
     "Mega Evolution / Mega Evolution — pojedynczy booster (EN) / Świat Kart",
@@ -38,8 +38,16 @@
       "set": "Prismatic Evolutions",
       "product": "Prismatic Evolutions — Super Premium Collection (EN)",
       "shop": "GILDIS",
-      "oldPricePLN": 1000.0,
-      "newPricePLN": 1400.0
+      "oldPricePLN": 1400.0,
+      "newPricePLN": 1000.0
+    },
+    {
+      "productKey": "30th-booster",
+      "set": "30th Celebration",
+      "product": "30th Celebration — pojedynczy booster (EN)",
+      "shop": "GILDIS",
+      "oldPricePLN": 60.0,
+      "newPricePLN": 60.0
     }
   ],
   "failedSources": [
