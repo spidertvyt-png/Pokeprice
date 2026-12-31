@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-31T00:01:47+01:00",
+  "checkedAt": "2026-12-31T19:30:19+01:00",
   "checkedCount": 27,
-  "changedCount": 2,
+  "changedCount": 1,
   "failedCount": 7,
   "checkedSources": [
     "Mega Evolution / Mega Evolution — pojedynczy booster (EN) / Świat Kart",
@@ -37,14 +37,6 @@
       "productKey": "delta-booster",
       "set": "Delta Reign",
       "product": "Delta Reign — pojedynczy booster (EN)",
-      "shop": "GILDIS",
-      "oldPricePLN": 23.5,
-      "newPricePLN": 23.5
-    },
-    {
-      "productKey": "pitch-booster",
-      "set": "Pitch Black",
-      "product": "Pitch Black — pojedynczy booster (EN)",
       "shop": "GILDIS",
       "oldPricePLN": 23.5,
       "newPricePLN": 23.5
